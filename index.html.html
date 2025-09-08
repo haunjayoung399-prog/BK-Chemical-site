@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BK Chemical - 시약 검색</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+
+        /* Search Section */
+        .search-section {
+            background-color: #fff;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-title {
+            text-align: center;
+            color: #333;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .search-instructions {
+            text-align: center;
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 25px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .search-input:focus {
+            border-color: #007bff;
+        }
+
+        .search-input::placeholder {
+            color: #999;
+        }
+
+        .search-button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 15px 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.3s ease;
+        }
+
+        .search-button:hover {
+            background-color: #0056b3;
+        }
+
+        .search-icon {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Category Buttons */
+        .category-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .category-button {
+            padding: 10px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background-color: white;
+            color: #333;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .category-button.active {
+            background-color: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+
+        .category-button:hover:not(.active) {
+            border-color: #007bff;
+            color: #007bff;
+        }
+
+        /* Results Section */
+        .results-section {
+            background-color: #fff;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            min-height: 300px;
+        }
+
+        .results-title {
+            text-align: center;
+            color: #333;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .results-instructions {
+            text-align: center;
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 40px;
+        }
+
+        .no-results {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 200px;
+        }
+
+        .flask-icon {
+            width: 60px;
+            height: 60px;
+            background-color: #e0e0e0;
+            border-radius: 50%;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .flask-icon::before {
+            content: "🧪";
+            font-size: 30px;
+        }
+
+        .no-results-text {
+            color: #333;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .no-results-instructions {
+            color: #666;
+            font-size: 0.9rem;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        /* Search Results */
+        .search-results {
+            display: none;
+        }
+
+        .result-item {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: box-shadow 0.3s ease;
+        }
+
+        .result-item:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .result-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .result-detail {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .result-label {
+            font-size: 0.8rem;
+            color: #666;
+            font-weight: bold;
+            margin-bottom: 2px;
+        }
+
+        .result-value {
+            font-size: 0.9rem;
+            color: #333;
+            word-break: break-all;
+        }
+
+        .result-structure {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: white;
+            border-radius: 4px;
+            border: 1px solid #dee2e6;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #007bff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            display: none;
+            text-align: center;
+            color: #dc3545;
+            padding: 20px;
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .search-form {
+                flex-direction: column;
+            }
+
+            .category-buttons {
+                justify-content: flex-start;
+                overflow-x: auto;
+                padding-bottom: 10px;
+            }
+
+            .category-button {
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .search-section,
+            .results-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>BK Chemical</h1>
+        </div>
+
+        <!-- Search Section -->
+        <div class="search-section">
+            <h2 class="search-title">시약 검색</h2>
+            <p class="search-instructions">정확한 검색을 위해 시약명, CAS 번호, 또는 카테고리를 입력하세요</p>
+            
+            <form class="search-form">
+                <input 
+                    type="text" 
+                    class="search-input" 
+                    placeholder="시약명, CAS 번호 (하이픈 없이도 검색 가능), 분자식 또는 카테고리를 입력하세요"
+                >
+                <button type="submit" class="search-button">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                    </svg>
+                    검색
+                </button>
+            </form>
+
+            <div class="category-buttons">
+                <button class="category-button active">전체</button>
+                <button class="category-button">용매</button>
+                <button class="category-button">무기화합물</button>
+                <button class="category-button">유기화합물</button>
+                <button class="category-button">생화학 시약</button>
+                <button class="category-button">지질 및 지방산</button>
+                <button class="category-button">아미노산</button>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section">
+            <h2 class="results-title">검색 결과</h2>
+            <p class="results-instructions">검색된 시약 정보를 확인하세요</p>
+            
+            <div class="loading">
+                <div class="loading-spinner"></div>
+                <div>데이터를 불러오는 중...</div>
+            </div>
+
+            <div class="error-message">
+                데이터를 불러오는 중 오류가 발생했습니다. 페이지를 새로고침해주세요.
+            </div>
+
+            <div class="no-results">
+                <div class="flask-icon"></div>
+                <div class="no-results-text">검색을 시작하세요</div>
+                <div class="no-results-instructions">
+                    위의 검색창에 시약명, CAS 번호, 또는 카테고리를 입력하여 검색하세요.
+                </div>
+            </div>
+
+            <div class="search-results">
+                <div class="results-count"></div>
+                <div class="results-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const GOOGLE_SHEETS_ID = '1N_N0_HZDoPacPMnmfvdYq7ybXDGTMdYtwXkCS3PMi-0';
+        const GOOGLE_API_KEY = 'AIzaSyAcx1WYOjHyunWBNKESn8K4qmIHAQStJjA';
+        const SHEET_NAMES = ['시트1', '시트2', '시트3', '시트4', '시트5', '시트6', '시트7', '시트8', '시트9'];
+        
+        // Global variables
+        let allReagents = [];
+        let currentCategory = '전체';
+        let isLoading = false;
+
+        // Category mapping
+        const categoryMapping = {
+            '전체': 'all',
+            '용매': 'solvent',
+            '무기화합물': 'inorganic',
+            '유기화합물': 'organic',
+            '생화학 시약': 'biochemical',
+            '지질 및 지방산': 'lipid',
+            '아미노산': 'amino_acid'
+        };
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            showLoading();
+            loadAllReagents();
+            setupEventListeners();
+            setupFileUpload();
+        });
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Category buttons
+            document.querySelectorAll('.category-button').forEach(button => {
+                button.addEventListener('click', function() {
+                    document.querySelectorAll('.category-button').forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    currentCategory = this.textContent;
+                    performSearch();
+                });
+            });
+
+            // Search form
+            document.querySelector('.search-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                performSearch();
+            });
+
+            // Real-time search
+            document.querySelector('.search-input').addEventListener('input', function() {
+                clearTimeout(this.searchTimeout);
+                this.searchTimeout = setTimeout(() => {
+                    performSearch();
+                }, 300);
+            });
+        }
+
+        // Load all reagents from Google Sheets (multiple methods)
+        async function loadAllReagents() {
+            try {
+                allReagents = [];
+                
+                // Try multiple methods to load data
+                const methods = [
+                    { name: 'JSONP', fn: () => loadFromJSONP() },
+                    { name: 'CORS Proxy', fn: () => loadFromCORSProxy() },
+                    { name: 'CSV Export', fn: () => loadFromCSVExport() },
+                    { name: 'JSON Export', fn: () => loadFromJSONExport() },
+                    { name: 'Google Sheets API', fn: () => loadFromGoogleSheetsAPI() }
+                ];
+                
+                for (const method of methods) {
+                    try {
+                        console.log(`Trying method: ${method.name}`);
+                        await method.fn();
+                        if (allReagents.length > 0) {
+                            console.log(`✅ Successfully loaded ${allReagents.length} reagents using ${method.name}`);
+                            break;
+                        } else {
+                            console.log(`❌ ${method.name} returned no data`);
+                        }
+                    } catch (error) {
+                        console.warn(`❌ ${method.name} failed:`, error.message);
+                        continue;
+                    }
+                }
+                
+                // If all methods fail, use sample data
+                if (allReagents.length === 0) {
+                    console.log('⚠️ All loading methods failed, using sample data');
+                    allReagents = getSampleData();
+                }
+                
+                hideLoading();
+                showNoResults();
+                
+            } catch (error) {
+                console.error('Error loading reagents:', error);
+                allReagents = getSampleData();
+                hideLoading();
+                showNoResults();
+            }
+        }
+
+        // Method 6: File upload for CSV data
+        function setupFileUpload() {
+            const fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.accept = '.csv';
+            fileInput.style.display = 'none';
+            fileInput.addEventListener('change', handleFileUpload);
+            document.body.appendChild(fileInput);
+
+            // Add upload button to the search section
+            const uploadButton = document.createElement('button');
+            uploadButton.textContent = 'CSV 파일 업로드';
+            uploadButton.className = 'category-button';
+            uploadButton.style.marginTop = '10px';
+            uploadButton.addEventListener('click', () => fileInput.click());
+            
+            const searchSection = document.querySelector('.search-section');
+            searchSection.appendChild(uploadButton);
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const csvText = e.target.result;
+                    const lines = csvText.split('\n');
+                    
+                    if (lines.length > 1) {
+                        const newReagents = lines.slice(1).map(line => {
+                            const values = parseCSVLine(line);
+                            return {
+                                name: values[0] || '',
+                                casNumber: values[1] || '',
+                                molecularFormula: values[2] || '',
+                                structure: values[3] || '',
+                                category: '업로드된 데이터',
+                                sheetName: '업로드'
+                            };
+                        }).filter(reagent => reagent.name.trim() !== '');
+                        
+                        allReagents = allReagents.concat(newReagents);
+                        console.log(`✅ Uploaded ${newReagents.length} reagents from CSV file`);
+                        
+                        // Show success message
+                        alert(`${newReagents.length}개의 시약 데이터가 성공적으로 업로드되었습니다!`);
+                        
+                        // Clear search to show all results
+                        document.querySelector('.search-input').value = '';
+                        showNoResults();
+                    }
+                } catch (error) {
+                    console.error('Error parsing CSV file:', error);
+                    alert('CSV 파일을 읽는 중 오류가 발생했습니다. 파일 형식을 확인해주세요.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Method 1: Google Sheets API
+        async function loadFromGoogleSheetsAPI() {
+            for (const sheetName of SHEET_NAMES) {
+                const url = `https://sheets.googleapis.com/v4/spreadsheets/${GOOGLE_SHEETS_ID}/values/${sheetName}!A:D?key=${GOOGLE_API_KEY}`;
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error(`API failed: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.values && data.values.length > 1) {
+                    const sheetData = data.values.slice(1).map(row => ({
+                        name: row[0] || '',
+                        casNumber: row[1] || '',
+                        molecularFormula: row[2] || '',
+                        structure: row[3] || '',
+                        category: sheetName,
+                        sheetName: sheetName
+                    })).filter(reagent => reagent.name.trim() !== '');
+                    
+                    allReagents = allReagents.concat(sheetData);
+                }
+            }
+        }
+
+        // Method 2: CSV Export
+        async function loadFromCSVExport() {
+            for (const sheetName of SHEET_NAMES) {
+                const csvUrl = `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEETS_ID}/gviz/tq?tqx=out:csv&sheet=${sheetName}`;
+                const response = await fetch(csvUrl);
+                
+                if (!response.ok) {
+                    throw new Error(`CSV export failed: ${response.statusText}`);
+                }
+                
+                const csvText = await response.text();
+                const lines = csvText.split('\n');
+                
+                if (lines.length > 1) {
+                    const sheetData = lines.slice(1).map(line => {
+                        const values = parseCSVLine(line);
+                        return {
+                            name: values[0] || '',
+                            casNumber: values[1] || '',
+                            molecularFormula: values[2] || '',
+                            structure: values[3] || '',
+                            category: sheetName,
+                            sheetName: sheetName
+                        };
+                    }).filter(reagent => reagent.name.trim() !== '');
+                    
+                    allReagents = allReagents.concat(sheetData);
+                }
+            }
+        }
+
+        // Method 3: JSON Export
+        async function loadFromJSONExport() {
+            for (const sheetName of SHEET_NAMES) {
+                const jsonUrl = `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEETS_ID}/gviz/tq?tqx=out:json&sheet=${sheetName}`;
+                const response = await fetch(jsonUrl);
+                
+                if (!response.ok) {
+                    throw new Error(`JSON export failed: ${response.statusText}`);
+                }
+                
+                const jsonText = await response.text();
+                // Remove the callback wrapper
+                const cleanJson = jsonText.replace(/^.*?\(/, '').replace(/\);?$/, '');
+                const data = JSON.parse(cleanJson);
+                
+                if (data.table && data.table.rows) {
+                    const sheetData = data.table.rows.map(row => {
+                        const cells = row.c;
+                        return {
+                            name: cells[0] ? cells[0].v : '',
+                            casNumber: cells[1] ? cells[1].v : '',
+                            molecularFormula: cells[2] ? cells[2].v : '',
+                            structure: cells[3] ? cells[3].v : '',
+                            category: sheetName,
+                            sheetName: sheetName
+                        };
+                    }).filter(reagent => reagent.name.trim() !== '');
+                    
+                    allReagents = allReagents.concat(sheetData);
+                }
+            }
+        }
+
+        // Method 4: CORS Proxy (multiple proxy services)
+        async function loadFromCORSProxy() {
+            const proxyServices = [
+                'https://api.allorigins.win/raw?url=',
+                'https://cors-anywhere.herokuapp.com/',
+                'https://thingproxy.freeboard.io/fetch/',
+                'https://api.codetabs.com/v1/proxy?quest='
+            ];
+            
+            for (const sheetName of SHEET_NAMES) {
+                for (const proxy of proxyServices) {
+                    try {
+                        const targetUrl = `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEETS_ID}/gviz/tq?tqx=out:csv&sheet=${sheetName}`;
+                        const proxyUrl = proxy + encodeURIComponent(targetUrl);
+                        
+                        const response = await fetch(proxyUrl, {
+                            timeout: 10000
+                        });
+                        
+                        if (!response.ok) {
+                            continue; // Try next proxy
+                        }
+                        
+                        const csvText = await response.text();
+                        const lines = csvText.split('\n');
+                        
+                        if (lines.length > 1) {
+                            const sheetData = lines.slice(1).map(line => {
+                                const values = parseCSVLine(line);
+                                return {
+                                    name: values[0] || '',
+                                    casNumber: values[1] || '',
+                                    molecularFormula: values[2] || '',
+                                    structure: values[3] || '',
+                                    category: sheetName,
+                                    sheetName: sheetName
+                                };
+                            }).filter(reagent => reagent.name.trim() !== '');
+                            
+                            allReagents = allReagents.concat(sheetData);
+                            break; // Success, move to next sheet
+                        }
+                    } catch (error) {
+                        continue; // Try next proxy
+                    }
+                }
+            }
+        }
+
+        // Method 5: JSONP approach
+        async function loadFromJSONP() {
+            return new Promise((resolve, reject) => {
+                let loadedSheets = 0;
+                const totalSheets = SHEET_NAMES.length;
+                
+                SHEET_NAMES.forEach(sheetName => {
+                    const script = document.createElement('script');
+                    const callbackName = `callback_${sheetName}_${Date.now()}`;
+                    
+                    window[callbackName] = function(data) {
+                        try {
+                            if (data.table && data.table.rows) {
+                                const sheetData = data.table.rows.map(row => {
+                                    const cells = row.c;
+                                    return {
+                                        name: cells[0] ? cells[0].v : '',
+                                        casNumber: cells[1] ? cells[1].v : '',
+                                        molecularFormula: cells[2] ? cells[2].v : '',
+                                        structure: cells[3] ? cells[3].v : '',
+                                        category: sheetName,
+                                        sheetName: sheetName
+                                    };
+                                }).filter(reagent => reagent.name.trim() !== '');
+                                
+                                allReagents = allReagents.concat(sheetData);
+                            }
+                        } catch (error) {
+                            console.warn(`JSONP error for ${sheetName}:`, error);
+                        }
+                        
+                        loadedSheets++;
+                        if (loadedSheets === totalSheets) {
+                            resolve();
+                        }
+                        
+                        // Cleanup
+                        document.head.removeChild(script);
+                        delete window[callbackName];
+                    };
+                    
+                    script.src = `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEETS_ID}/gviz/tq?tqx=out:json&sheet=${sheetName}&callback=${callbackName}`;
+                    script.onerror = () => {
+                        loadedSheets++;
+                        if (loadedSheets === totalSheets) {
+                            resolve();
+                        }
+                        document.head.removeChild(script);
+                        delete window[callbackName];
+                    };
+                    
+                    document.head.appendChild(script);
+                });
+                
+                // Timeout after 15 seconds
+                setTimeout(() => {
+                    if (loadedSheets < totalSheets) {
+                        reject(new Error('JSONP timeout'));
+                    }
+                }, 15000);
+            });
+        }
+
+        // Simple CSV line parser
+        function parseCSVLine(line) {
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+            
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+                
+                if (char === '"') {
+                    inQuotes = !inQuotes;
+                } else if (char === ',' && !inQuotes) {
+                    result.push(current.trim());
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            
+            result.push(current.trim());
+            return result;
+        }
+
+        // Sample data for testing (구글 시트 데이터를 여기에 추가하세요)
+        function getSampleData() {
+            return [
+                // 시트1 데이터 (용매)
+                {
+                    name: '에탄올',
+                    casNumber: '64-17-5',
+                    molecularFormula: 'C2H5OH',
+                    structure: 'CH3CH2OH',
+                    category: '용매',
+                    sheetName: '시트1'
+                },
+                {
+                    name: '메탄올',
+                    casNumber: '67-56-1',
+                    molecularFormula: 'CH3OH',
+                    structure: 'CH3OH',
+                    category: '용매',
+                    sheetName: '시트1'
+                },
+                {
+                    name: '아세톤',
+                    casNumber: '67-64-1',
+                    molecularFormula: 'C3H6O',
+                    structure: 'CH3COCH3',
+                    category: '용매',
+                    sheetName: '시트1'
+                },
+                {
+                    name: '디클로로메탄',
+                    casNumber: '75-09-2',
+                    molecularFormula: 'CH2Cl2',
+                    structure: 'CH2Cl2',
+                    category: '용매',
+                    sheetName: '시트1'
+                },
+                {
+                    name: '클로로포름',
+                    casNumber: '67-66-3',
+                    molecularFormula: 'CHCl3',
+                    structure: 'CHCl3',
+                    category: '용매',
+                    sheetName: '시트1'
+                },
+                
+                // 시트2 데이터 (무기화합물)
+                {
+                    name: '염화나트륨',
+                    casNumber: '7647-14-5',
+                    molecularFormula: 'NaCl',
+                    structure: 'NaCl',
+                    category: '무기화합물',
+                    sheetName: '시트2'
+                },
+                {
+                    name: '황산',
+                    casNumber: '7664-93-9',
+                    molecularFormula: 'H2SO4',
+                    structure: 'H2SO4',
+                    category: '무기화합물',
+                    sheetName: '시트2'
+                },
+                {
+                    name: '염산',
+                    casNumber: '7647-01-0',
+                    molecularFormula: 'HCl',
+                    structure: 'HCl',
+                    category: '무기화합물',
+                    sheetName: '시트2'
+                },
+                {
+                    name: '질산',
+                    casNumber: '7697-37-2',
+                    molecularFormula: 'HNO3',
+                    structure: 'HNO3',
+                    category: '무기화합물',
+                    sheetName: '시트2'
+                },
+                {
+                    name: '수산화나트륨',
+                    casNumber: '1310-73-2',
+                    molecularFormula: 'NaOH',
+                    structure: 'NaOH',
+                    category: '무기화합물',
+                    sheetName: '시트2'
+                },
+                
+                // 시트3 데이터 (유기화합물)
+                {
+                    name: '벤젠',
+                    casNumber: '71-43-2',
+                    molecularFormula: 'C6H6',
+                    structure: 'C6H6',
+                    category: '유기화합물',
+                    sheetName: '시트3'
+                },
+                {
+                    name: '톨루엔',
+                    casNumber: '108-88-3',
+                    molecularFormula: 'C7H8',
+                    structure: 'C6H5CH3',
+                    category: '유기화합물',
+                    sheetName: '시트3'
+                },
+                {
+                    name: '사이클로헥산',
+                    casNumber: '110-82-7',
+                    molecularFormula: 'C6H12',
+                    structure: 'C6H12',
+                    category: '유기화합물',
+                    sheetName: '시트3'
+                },
+                {
+                    name: '헥산',
+                    casNumber: '110-54-3',
+                    molecularFormula: 'C6H14',
+                    structure: 'CH3(CH2)4CH3',
+                    category: '유기화합물',
+                    sheetName: '시트3'
+                },
+                
+                // 시트4 데이터 (생화학 시약)
+                {
+                    name: '트리스',
+                    casNumber: '77-86-1',
+                    molecularFormula: 'C4H11NO3',
+                    structure: 'NH2C(CH2OH)3',
+                    category: '생화학 시약',
+                    sheetName: '시트4'
+                },
+                {
+                    name: 'EDTA',
+                    casNumber: '60-00-4',
+                    molecularFormula: 'C10H16N2O8',
+                    structure: 'HOOCCH2N(CH2CH2N(CH2COOH)2)2',
+                    category: '생화학 시약',
+                    sheetName: '시트4'
+                },
+                {
+                    name: 'SDS',
+                    casNumber: '151-21-3',
+                    molecularFormula: 'C12H25NaO4S',
+                    structure: 'CH3(CH2)11OSO3Na',
+                    category: '생화학 시약',
+                    sheetName: '시트4'
+                },
+                
+                // 시트5 데이터 (지질 및 지방산)
+                {
+                    name: '올레산',
+                    casNumber: '112-80-1',
+                    molecularFormula: 'C18H34O2',
+                    structure: 'CH3(CH2)7CH=CH(CH2)7COOH',
+                    category: '지질 및 지방산',
+                    sheetName: '시트5'
+                },
+                {
+                    name: '팔미틴산',
+                    casNumber: '57-10-3',
+                    molecularFormula: 'C16H32O2',
+                    structure: 'CH3(CH2)14COOH',
+                    category: '지질 및 지방산',
+                    sheetName: '시트5'
+                },
+                {
+                    name: '스테아린산',
+                    casNumber: '57-11-4',
+                    molecularFormula: 'C18H36O2',
+                    structure: 'CH3(CH2)16COOH',
+                    category: '지질 및 지방산',
+                    sheetName: '시트5'
+                },
+                
+                // 시트6 데이터 (추가 시약들)
+                {
+                    name: '포름알데하이드',
+                    casNumber: '50-00-0',
+                    molecularFormula: 'CH2O',
+                    structure: 'HCHO',
+                    category: '유기화합물',
+                    sheetName: '시트6'
+                },
+                {
+                    name: '아세트산',
+                    casNumber: '64-19-7',
+                    molecularFormula: 'C2H4O2',
+                    structure: 'CH3COOH',
+                    category: '유기화합물',
+                    sheetName: '시트6'
+                },
+                
+                // 시트7 데이터
+                {
+                    name: '페놀',
+                    casNumber: '108-95-2',
+                    molecularFormula: 'C6H6O',
+                    structure: 'C6H5OH',
+                    category: '유기화합물',
+                    sheetName: '시트7'
+                },
+                {
+                    name: '나프탈렌',
+                    casNumber: '91-20-3',
+                    molecularFormula: 'C10H8',
+                    structure: 'C10H8',
+                    category: '유기화합물',
+                    sheetName: '시트7'
+                },
+                
+                // 시트8 데이터
+                {
+                    name: '안트라센',
+                    casNumber: '120-12-7',
+                    molecularFormula: 'C14H10',
+                    structure: 'C14H10',
+                    category: '유기화합물',
+                    sheetName: '시트8'
+                },
+                {
+                    name: '피렌',
+                    casNumber: '129-00-0',
+                    molecularFormula: 'C16H10',
+                    structure: 'C16H10',
+                    category: '유기화합물',
+                    sheetName: '시트8'
+                },
+                
+                // 시트9 데이터 (아미노산)
+                {
+                    name: '글리신',
+                    casNumber: '56-40-6',
+                    molecularFormula: 'C2H5NO2',
+                    structure: 'NH2CH2COOH',
+                    category: '아미노산',
+                    sheetName: '시트9'
+                },
+                {
+                    name: '알라닌',
+                    casNumber: '56-41-7',
+                    molecularFormula: 'C3H7NO2',
+                    structure: 'NH2CH(CH3)COOH',
+                    category: '아미노산',
+                    sheetName: '시트9'
+                },
+                {
+                    name: '발린',
+                    casNumber: '72-18-4',
+                    molecularFormula: 'C5H11NO2',
+                    structure: 'NH2CH(CH(CH3)2)COOH',
+                    category: '아미노산',
+                    sheetName: '시트9'
+                },
+                {
+                    name: '류신',
+                    casNumber: '61-90-5',
+                    molecularFormula: 'C6H13NO2',
+                    structure: 'NH2CH(CH2CH(CH3)2)COOH',
+                    category: '아미노산',
+                    sheetName: '시트9'
+                }
+            ];
+        }
+
+        // Normalize CAS number for comparison
+        function normalizeCASNumber(casNumber) {
+            if (!casNumber) return '';
+            // Remove all non-digit characters and spaces
+            return casNumber.replace(/[^\d]/g, '');
+        }
+
+        // Perform search
+        function performSearch() {
+            if (isLoading) return;
+            
+            const searchTerm = document.querySelector('.search-input').value.trim();
+            const normalizedSearchTerm = normalizeCASNumber(searchTerm);
+            
+            if (!searchTerm) {
+                showNoResults();
+                return;
+            }
+
+            const filteredReagents = allReagents.filter(reagent => {
+                // Check if reagent matches current category
+                if (currentCategory !== '전체') {
+                    const categoryKey = categoryMapping[currentCategory];
+                    if (!reagent.category.toLowerCase().includes(categoryKey)) {
+                        return false;
+                    }
+                }
+
+                // Check if reagent matches search term
+                const nameMatch = reagent.name.toLowerCase().includes(searchTerm.toLowerCase());
+                const casMatch = reagent.casNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                                (normalizedSearchTerm && normalizeCASNumber(reagent.casNumber).includes(normalizedSearchTerm));
+                const formulaMatch = reagent.molecularFormula.toLowerCase().includes(searchTerm.toLowerCase());
+                const structureMatch = reagent.structure.toLowerCase().includes(searchTerm.toLowerCase());
+
+                return nameMatch || casMatch || formulaMatch || structureMatch;
+            });
+
+            displayResults(filteredReagents, searchTerm);
+        }
+
+        // Display search results
+        function displayResults(reagents, searchTerm) {
+            const resultsContainer = document.querySelector('.search-results');
+            const resultsList = document.querySelector('.results-list');
+            const resultsCount = document.querySelector('.results-count');
+            
+            hideAllResults();
+            
+            if (reagents.length === 0) {
+                showNoResults();
+                return;
+            }
+
+            // Update results count
+            resultsCount.innerHTML = `<strong>${reagents.length}개의 결과</strong>를 찾았습니다.`;
+            
+            // Create result items
+            resultsList.innerHTML = '';
+            reagents.forEach(reagent => {
+                const resultItem = createResultItem(reagent, searchTerm);
+                resultsList.appendChild(resultItem);
+            });
+
+            resultsContainer.style.display = 'block';
+        }
+
+        // Create individual result item
+        function createResultItem(reagent, searchTerm) {
+            const item = document.createElement('div');
+            item.className = 'result-item';
+            
+            const highlightedName = highlightSearchTerm(reagent.name, searchTerm);
+            const highlightedCas = highlightSearchTerm(reagent.casNumber, searchTerm);
+            const highlightedFormula = highlightSearchTerm(reagent.molecularFormula, searchTerm);
+            
+            item.innerHTML = `
+                <div class="result-name">${highlightedName}</div>
+                <div class="result-details">
+                    <div class="result-detail">
+                        <div class="result-label">CAS 번호</div>
+                        <div class="result-value">${highlightedCas || '정보 없음'}</div>
+                    </div>
+                    <div class="result-detail">
+                        <div class="result-label">분자식</div>
+                        <div class="result-value">${highlightedFormula || '정보 없음'}</div>
+                    </div>
+                </div>
+                ${reagent.structure ? `
+                    <div class="result-structure">
+                        <div class="result-label">구조식</div>
+                        <div class="result-value">${reagent.structure}</div>
+                    </div>
+                ` : ''}
+            `;
+            
+            return item;
+        }
+
+        // Highlight search terms in text
+        function highlightSearchTerm(text, searchTerm) {
+            if (!searchTerm || !text) return text;
+            
+            const regex = new RegExp(`(${searchTerm})`, 'gi');
+            return text.replace(regex, '<mark style="background-color: #ffeb3b; padding: 2px 4px; border-radius: 3px;">$1</mark>');
+        }
+
+        // Show/hide different states
+        function showLoading() {
+            hideAllResults();
+            document.querySelector('.loading').style.display = 'block';
+            isLoading = true;
+        }
+
+        function hideLoading() {
+            document.querySelector('.loading').style.display = 'none';
+            isLoading = false;
+        }
+
+        function showError() {
+            hideAllResults();
+            document.querySelector('.error-message').style.display = 'block';
+        }
+
+        function showNoResults() {
+            hideAllResults();
+            document.querySelector('.no-results').style.display = 'flex';
+        }
+
+        function hideAllResults() {
+            document.querySelector('.loading').style.display = 'none';
+            document.querySelector('.error-message').style.display = 'none';
+            document.querySelector('.no-results').style.display = 'none';
+            document.querySelector('.search-results').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
